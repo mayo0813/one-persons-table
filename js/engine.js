@@ -38,7 +38,7 @@ ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ assets */
 const IMG = {};
-const ASSET_V = 2026120216;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
+const ASSET_V = 2026120217;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
 const ASSET_LIST = {
   characters: ['hero_m', 'hero_f', 'yuri', 'ian', 'momo', 'teacher', 'student_1', 'student_2', 'student_3', 'student_4',
     'hero_m_pose', 'hero_f_pose', 'yuri_pose'],
@@ -52,7 +52,7 @@ const ASSET_LIST = {
 const OPTIONAL_ASSETS = {
   cg: ['cg_day1_dream', 'cg_day2_bed', 'cg_day3_basement_eye', 'cg_day4_special_meal', 'scare_mirror', 'scare_eye', 'scare_meal', 'scare_stairs',
     /* 대본 v2.0 새 CG — 없으면 기존 그림이나 CG 없이 진행 */
-    'cg_mem_ribbon', 'cg_mem_firstlunch', 'cg_day3_yuri_awake', 'cg_day6_momo_tag', 'cg_day6_ian_momo', 'cg_day7_momo_gate', 'cg_day7_leftover', 'cg_end_true_lunchbox',
+    'cg_mem_ribbon', 'cg_mem_firstlunch', 'cg_day3_yuri_awake', 'cg_day6_momo_tag', 'cg_day6_ian_momo', 'cg_day7_momo_gate', 'cg_day7_leftover', 'cg_end_true_lunchbox', 'cg_last_seat',
     'cg_title_after'],   // 결말 5개를 모두 본 뒤의 타이틀
   icons: ['icon_ribbon', 'icon_yuri_notes', 'icon_ian_pieces', 'icon_ian_notebook', 'deco_record_box', 'deco_record_box_open', 'deco_tray'],
   characters: ['monster_shadow', 'monster_union', 'monster_union_anim', 'monster_shadow_anim'],
@@ -2121,7 +2121,7 @@ function allEndingsSeen() { const s = endingsSeen(); return typeof ENDINGS_INFO 
 const GALLERY_CG = ['cg_title', 'cg_title_after', 'cg_prologue', 'cg_day1_dream', 'cg_day2_bed', 'cg_day3_dream', 'cg_day3_yuri_awake', 'cg_day3_basement_eye',
   'cg_day4_special_meal', 'cg_mem_ribbon', 'cg_mem_ticket', 'cg_mem_letter', 'cg_mem_firstlunch', 'cg_mem_lunchbox', 'cg_day6_plates',
   'cg_day6_momo_tag', 'cg_day6_ian_momo', 'cg_day7_momo_gate', 'cg_day7_table', 'cg_day7_leftover',
-  'cg_end_bad1', 'cg_end_bad2', 'cg_end_normal', 'cg_end_true', 'cg_end_true_lunchbox', 'cg_end_secret',
+  'cg_end_bad1', 'cg_end_bad2', 'cg_end_normal', 'cg_end_true', 'cg_end_true_lunchbox', 'cg_end_secret', 'cg_last_seat',
   'scare_mirror', 'scare_eye', 'scare_meal', 'scare_stairs'];
 function galleryCgs() {
   const out = [];

@@ -2797,7 +2797,7 @@ STORY.lastSeat = async function () {
   if (!G.name) G.name = '……';
   bgm(null); UI.fade = 1;
   await black(['다섯 번의 식탁이 끝났다.', '……그런데 아직, 의자 하나가 비어 있다.']);
-  UI.cg = cgPick('cg_day7_table'); UI.cgAlpha = UI.cg ? 1 : 0;
+  UI.cg = cgPick('cg_last_seat', 'cg_day7_table'); UI.cgAlpha = UI.cg ? 1 : 0;
   bgm('title2');
   await fadeIn(1400);
   await narr('식탁 맞은편에 유리가 앉아 있다.');
