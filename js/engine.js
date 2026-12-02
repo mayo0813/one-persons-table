@@ -355,10 +355,24 @@ const Sound = {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + 0.01, R = Math.random, wet = this.verb;
     switch (name) {
-      case 'blip': {   // 말하는 사람마다 다른 높이·음색, 글자마다 조금씩 다르게
-        const V = { face_yuri: [880, 'triangle', 0.085], face_ian: [520, 'triangle', 0.09], face_momo: [415, 'triangle', 0.095], face_teacher: [700, 'triangle', 0.085],
-          face_hero_f: [620, 'triangle', 0.085], face_hero_m: [370, 'triangle', 0.1] }[voice] || [300, 'triangle', 0.07];
-        this.tone(V[0] * Math.pow(2, [0, 2, 3, 5, 7, -2][Math.floor(R() * 6)] / 12), t, 0.05, V[2], V[1]); break;
+      case 'blip': {   // 언더테일식 대사음 — 인물마다 정해진 높이·음색의 아주 짧은 소리 (높이는 거의 고정)
+        const V = {
+          face_yuri:    [740, 'square',   0.032, 0.040],
+          face_ian:     [392, 'square',   0.036, 0.045],
+          face_momo:    [523, 'triangle', 0.085, 0.035],
+          face_teacher: [622, 'sine',     0.090, 0.060],
+          face_hero_f:  [587, 'square',   0.030, 0.042],
+          face_hero_m:  [294, 'square',   0.036, 0.045],
+          think:        [440, 'triangle', 0.045, 0.040],
+          narr:         [220, 'triangle', 0.060, 0.040],
+        }[voice] || [330, 'square', 0.03, 0.04];
+        const f = V[0] * (1 + (R() * 2 - 1) * 0.012);   // 아주 살짝만 흔들림
+        const c = this.ctx, o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+        o.type = V[1]; o.frequency.setValueAtTime(f, t);
+        lp.type = 'lowpass'; lp.frequency.value = 3200;
+        g.gain.setValueAtTime(V[2], t); g.gain.setValueAtTime(V[2], t + V[3] * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + V[3]);
+        o.connect(lp); lp.connect(g); g.connect(this.master); o.start(t); o.stop(t + V[3] + 0.02);
+        break;
       }
       case 'chime': { const set = [[84, 88, 91, 96], [84, 86, 91, 95], [81, 88, 91, 93]][Math.floor(R() * 3)]; set.forEach((n, i) => { this.box(n, t + i * 0.09, 0.9, 0.12, 0, this.master); if (wet) this.box(n, t + i * 0.09, 0.9, 0.05, 0, wet); }); break; }
       case 'bell': { const rot = this.rot(); [76, 72, 74, 67, 67, 74, 76, 72].forEach((n, i) => { const tt = t + i * (0.55 + rot * 0.12) + (i > 3 ? 0.4 : 0), dc = -rot * 35 + (R() * 2 - 1) * rot * 25; this.box(n, tt, 2.2, 0.11, dc, this.master); this.box(n - 12, tt, 2.6, 0.04, dc, this.master); if (wet) this.box(n, tt, 2.2, 0.06, dc, wet); }); break; }
@@ -1344,8 +1358,17 @@ function updateMsg(dt) {
   const m = UI.msg; m.t = (m.t || 0) + dt;
   const page = m.pages[m.page], total = page.join('').length;
   if (m.shown < total) {
+    const before = Math.floor(m.shown);
     m.shown += dt * 0.06;
-    m.blipT += dt; if (m.blipT > 70) { m.blipT = 0; Sound.sfx('blip', m.faceSheet); }
+    m.blipT += dt;
+    // 언더테일식: 새로 찍힌 글자마다 짧은 소리 (공백·문장부호는 조용히, 너무 촘촘하면 거른다)
+    const txt = page.join(''), now = Math.min(Math.floor(m.shown), total);
+    for (let i = before; i < now; i++) {
+      const ch = txt[i];
+      if (!ch || /[\s.,!?…·~'"()「」『』\-—]/.test(ch)) continue;
+      if (m.blipT >= 42) { m.blipT = 0; Sound.sfx('blip', m.style === 'think' ? 'think' : (m.faceSheet || 'narr')); }
+      break;
+    }
   }
   const t = Input.takeTap();
   if (t && inRect(t, SKIP_BTN)) { toggleSkip(); return; }
