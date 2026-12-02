@@ -38,6 +38,7 @@ ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ assets */
 const IMG = {};
+const ASSET_V = 2026120215;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
 const ASSET_LIST = {
   characters: ['hero_m', 'hero_f', 'yuri', 'ian', 'momo', 'teacher', 'student_1', 'student_2', 'student_3', 'student_4',
     'hero_m_pose', 'hero_f_pose', 'yuri_pose'],
@@ -110,17 +111,17 @@ function loadAssets() {
   const jobs = [];
   for (const n of GENDERED_CG) for (const g of ['m', 'f']) {
     const k = `${n}_${g}`;
-    jobs.push(new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = () => res(); im.src = `assets/cg/${k}.png`; }));
+    jobs.push(new Promise(res => { const im = new Image(); im.onload = () => { IMG[k] = im; res(); }; im.onerror = () => res(); im.src = `assets/cg/${k}.png?v=${ASSET_V}`; }));
   }
   for (const [dir, names] of Object.entries(OPTIONAL_ASSETS)) for (const n of names)
-    jobs.push(new Promise(res => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => res(); im.src = `assets/${dir}/${n}.png`; }));
+    jobs.push(new Promise(res => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => res(); im.src = `assets/${dir}/${n}.png?v=${ASSET_V}`; }));
   for (const [dir, names] of Object.entries(ASSET_LIST)) {
     for (const n of names) {
       jobs.push(new Promise(res => {
         const im = new Image();
         im.onload = () => { IMG[n] = im; res(); };
         im.onerror = () => { console.warn('missing asset', dir + '/' + n); res(); };
-        im.src = `assets/${dir}/${n}.png`;
+        im.src = `assets/${dir}/${n}.png?v=${ASSET_V}`;
       }));
     }
   }
