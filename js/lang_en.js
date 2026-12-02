@@ -1796,4 +1796,7 @@ const EN = {"2층":"2F",
 "여기에 두고 간다.":"a record that I existed.",
 "!이 수첩을 보는 너에게":"!To you, reading this notebook —",
 "!모든 것을 맡길게.":"!I leave everything to you.",
-"교탁이다. 꽃병에 생화가 꽂혀 있다. 조화가 아니다.":"The teacher's desk. A vase of fresh flowers sits on it. They're not fake."};
+"교탁이다. 꽃병에 생화가 꽂혀 있다. 조화가 아니다.":"The teacher's desk. A vase of fresh flowers sits on it. They're not fake.",
+"대화 기록":"Log",
+"아직 기록이 없다.":"Nothing here yet.",
+"이동: 방향키/WASD·탭    결정: Z/Enter·탭    메뉴: X/Esc    지도: M    기록: L    소리: N":"Move: Arrows/WASD·Tap    OK: Z/Enter·Tap    Menu: X/Esc    Map: M    Log: L    Sound: N"};

@@ -369,6 +369,7 @@ const Input = {
     });
     window.addEventListener('keyup', e => this.down.delete(e.code));
     window.addEventListener('blur', () => this.down.clear());
+    canvas.addEventListener('wheel', e => { if (UI.log) { UI.log.wheel = (UI.log.wheel || 0) + (e.deltaY < 0 ? 3 : -3); e.preventDefault(); } }, { passive: false });
     canvas.addEventListener('pointerdown', e => {
       Sound.init();
       const r = canvas.getBoundingClientRect();
@@ -558,7 +559,69 @@ function say(who, text, face = 0, opt = {}) {
 const think = (text) => showMsg({ name: null, faceSheet: null, text: fmt(text), style: 'think' });
 const narr = (text) => showMsg({ name: null, faceSheet: null, text: fmt(text), style: 'normal' });
 async function narrs(lines) { for (const l of lines) await narr(l); }
+/* ------------------------------------------------------------------ 대화 기록 (L 키 / LOG 버튼 / 메뉴) */
+const LOG = [], LOG_MAX = 400;
+function logPush(o) {
+  if (!o.text) return;
+  const last = LOG[LOG.length - 1];   // 고른 선택지를 그대로 말하는 경우 한 번만 남긴다
+  if (last && last.style === 'choice' && last.text.slice(2).replace(/[.。]$/, '') === o.text.replace(/[.。]$/, '')) LOG.pop();
+  LOG.push(o); if (LOG.length > LOG_MAX) LOG.shift(); if (UI.log) UI.log.cache = null; }
+const LOG_BTN = { x: SW - 228, y: 12, w: 104, h: 40 };
+const LOG_UI = { x: 40, y: 40, w: SW - 80, h: SH - 80 };
+function openLog() { Sound.sfx('select'); UI.log = { scroll: 0, cache: null, fresh: true }; }
+function logLines() {
+  const L0 = UI.log; if (L0.cache && L0.cacheLang === LANG) return L0.cache;
+  const out = [], w = LOG_UI.w - 120;
+  for (const e of LOG) {
+    if (e.name) out.push({ t: T(e.name), col: COL.name, font: `bold 16px ${FONT}`, x: 0 });
+    const col = e.style === 'choice' ? COL.selText : e.style === 'think' ? COL.think : e.style === 'black' ? '#8a8298' : e.name ? COL.text : '#b8b0bc';
+    const font = e.style === 'black' ? `italic 17px ${FONT}` : `17px ${FONT}`;
+    for (const l of wrap(e.text, w - (e.name ? 16 : 0), font)) out.push({ t: l, col, font, x: e.name ? 16 : 0 });
+    out.push({ gap: true });
+  }
+  L0.cache = out; L0.cacheLang = LANG; return out;
+}
+const LOG_ROW = 25, LOG_ROWS = Math.floor((LOG_UI.h - 96) / LOG_ROW);
+function updateLog() {
+  const L0 = UI.log, n = logLines().length, max = Math.max(0, n - LOG_ROWS);
+  if (L0.fresh) { L0.fresh = false; Input.takeTap(); return; }
+  const t = Input.takeTap(), d = Input.dirHit();
+  let dv = 0;
+  if (d === 'up') dv = 3; if (d === 'down') dv = -3;
+  if (Input.hit('PageUp')) dv = LOG_ROWS; if (Input.hit('PageDown')) dv = -LOG_ROWS;
+  if (L0.wheel) { dv += L0.wheel; L0.wheel = 0; }
+  if (t) {
+    if (inRect(t, { x: LOG_UI.x + LOG_UI.w - 56, y: LOG_UI.y + 10, w: 44, h: 40 })) { UI.log = null; Sound.sfx('cursor'); return; }
+    if (t.y < LOG_UI.y + LOG_UI.h / 2) dv = LOG_ROWS - 2; else dv = -(LOG_ROWS - 2);
+  }
+  if (dv) { L0.scroll = Math.max(0, Math.min(max, L0.scroll + dv)); Sound.sfx('cursor'); }
+  if (Input.cancel() || Input.hit('KeyL') || Input.ok()) { UI.log = null; Sound.sfx('cursor'); }
+}
+function renderLog() {
+  const u = LOG_UI, lines = logLines(), n = lines.length, L0 = UI.log;
+  ctx.save(); ctx.fillStyle = 'rgba(6,4,10,0.78)'; ctx.fillRect(0, 0, SW, SH);
+  panel(u.x, u.y, u.w, u.h);
+  ctx.font = `bold 19px ${SERIF}`; ctx.fillStyle = COL.text; ctx.fillText('대화 기록', u.x + 28, u.y + 38);
+  icon('close', u.x + u.w - 46, u.y + 20, COL.gold);
+  const start = Math.max(0, n - LOG_ROWS - L0.scroll), end = Math.min(n, start + LOG_ROWS);
+  ctx.save(); ctx.beginPath(); ctx.rect(u.x + 20, u.y + 56, u.w - 40, u.h - 96); ctx.clip();
+  for (let i = start, y = u.y + 78; i < end; i++, y += LOG_ROW) {
+    const l = lines[i]; if (l.gap) continue;
+    ctx.font = l.font; ctx.fillStyle = l.col; ctx.fillText(l.t, u.x + 44 + l.x, y);
+  }
+  ctx.restore();
+  if (!n) { ctx.font = `16px ${FONT}`; ctx.fillStyle = COL.dim; ctx.textAlign = 'center'; ctx.fillText('아직 기록이 없다.', SW / 2, SH / 2); ctx.textAlign = 'left'; }
+  if (n > LOG_ROWS) {   // 스크롤 막대
+    const th = u.h - 96, bh = Math.max(24, th * LOG_ROWS / n), by = u.y + 56 + (th - bh) * (1 - L0.scroll / (n - LOG_ROWS));
+    ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(u.x + u.w - 22, u.y + 56, 4, th);
+    ctx.fillStyle = COL.gold; ctx.fillRect(u.x + u.w - 22, by, 4, bh);
+  }
+  ctx.font = `13px ${FONT}`; ctx.fillStyle = COL.dim; ctx.textAlign = 'center';
+  ctx.fillText(L('↑↓ · 휠 · 위/아래 터치: 넘기기    X/Esc/L: 닫기', '↑↓ · wheel · tap top/bottom: scroll    X/Esc/L: close'), SW / 2, u.y + u.h - 16);
+  ctx.textAlign = 'left'; ctx.restore();
+}
 function showMsg(m) {
+  if (!m.sticky) logPush({ name: m.name, text: m.text, style: m.style });
   return new Promise(res => {
     const textX = m.faceSheet ? 192 : 36;
     const lines = wrap(m.text, SW - textX - 52, `21px ${FONT}`);
@@ -586,7 +649,8 @@ function sfx(n) { Sound.sfx(n); }
 function bgm(n) { Sound.bgm(n); }
 function sepia(on) { canvas.classList.toggle('sepia', !!on); }
 function black(lines) {
-  return new Promise(res => { UI.black = { lines: lines.map(fmt), idx: 0, alphas: lines.map(() => 0), res, ready: false }; });
+  const ls = lines.map(fmt); ls.forEach(t => logPush({ text: t, style: 'black' }));
+  return new Promise(res => { UI.black = { lines: ls, idx: 0, alphas: lines.map(() => 0), res, ready: false }; });
 }
 function banner(text, sub) { UI.banner = { text, sub, t: 0 }; }
 function toast(text) { UI.toast = { text, t: 0 }; }
@@ -1002,8 +1066,8 @@ function openMenu() {
   Sound.sfx('select');
   UI.menu = { idx: 0, mode: 'main', itemIdx: 0 };
 }
-const MENU_OPTS = () => ['아이템', '저장', Sound.on ? '소리 끄기' : '소리 켜기', '타이틀로', '닫기'];
-const MENU_ICONS = ['bag', 'book', 'sound', 'door', 'close'];
+const MENU_OPTS = () => ['아이템', '저장', '대화 기록', Sound.on ? '소리 끄기' : '소리 켜기', '타이틀로', '닫기'];
+const MENU_ICONS = ['bag', 'book', 'book', 'sound', 'door', 'close'];
 function slotRect(i) {
   const c = i % INV.cols, r = Math.floor(i / INV.cols);
   return { x: INV.x + 24 + c * (INV.slot + INV.gap), y: INV.y + 104 + r * (INV.slot + INV.gap), w: INV.slot, h: INV.slot };
@@ -1013,8 +1077,9 @@ function menuAct(i) {
   const m = UI.menu; m.idx = i; Sound.sfx('select');
   if (i === 0) { if (G.items.length) { m.mode = 'items'; m.itemIdx = Math.min(m.itemIdx, G.items.length - 1); } }
   else if (i === 1) { UI.menu = null; openSlots('save'); }
-  else if (i === 2) Sound.toggle();
-  else if (i === 3) { UI.menu = null; showTitle(); }
+  else if (i === 2) { UI.menu = null; openLog(); }
+  else if (i === 3) Sound.toggle();
+  else if (i === 4) { UI.menu = null; showTitle(); }
   else UI.menu = null;
 }
 function updateMenu() {
@@ -1226,6 +1291,7 @@ function nameEntry() {
   });
 }
 async function newGame() {
+  LOG.length = 0;
   Object.assign(G, { name: '', gender: 'f', day: 1, phase: 0, vars: { memory: 0, yuri_sync: 0, momo_trust: 0, cult_truth: 0 }, flags: {}, items: [], objective: '' });
   UI.fade = 1; bgm(null);
   const g = await ask(['여학생', '남학생'], '……당신은 누구였습니까?');
@@ -1237,6 +1303,7 @@ async function newGame() {
 async function continueGame() { await loadState(latestSave()); }
 async function loadState(s) {
   if (!s) return showTitle();
+  LOG.length = 0;
   Object.assign(G, { name: s.name, gender: s.gender, day: s.day, phase: s.phase, vars: s.vars, flags: s.flags, items: s.items, objective: s.objective });
   UI.fade = 1;
   loadMap(s.map); player.x = s.x; player.y = s.y; player.dir = s.dir; player.pose = null;
@@ -1287,7 +1354,7 @@ function updateChoice() {
     const r = choiceRect(n), i = Math.floor((t.y - r.y - 14) / 46);
     if (t.x >= r.x && t.x <= r.x + r.w && i >= 0 && i < n) pick = i;
   }
-  if (pick >= 0) { Sound.sfx('select'); UI.choice = null; c.res(pick); }
+  if (pick >= 0) { Sound.sfx('select'); logPush({ text: '▶ ' + c.options[pick], style: 'choice' }); UI.choice = null; c.res(pick); }
 }
 function updateBlack(dt) {
   const b = UI.black;
@@ -1328,7 +1395,11 @@ function frame(now) {
   if (Input.hit('F2')) UI.debug = !UI.debug;
   if (Input.hit('KeyN')) { Sound.toggle(); toast(Sound.on ? '소리 켬' : '소리 끔'); }   // M은 지도
 
+  if (!UI.title && !UI.nameEntry && !UI.log && !UI.menu && !UI.slots && MAP) {
+    if (Input.hit('KeyL') || (Input.tap && skipVisible() && !UI.doc && inRect(Input.tap, LOG_BTN))) { Input.tap = null; openLog(); }
+  }
   if (UI.nameEntry) { /* HTML input이 처리 */ }
+  else if (UI.log) updateLog();
   else if (UI.doc) updateDoc(dt);
   else if (UI.gallery) updateGallery();
   else if (UI.endings) updateEndings();
@@ -1912,6 +1983,13 @@ function renderOverlay(now) {
     ctx.font = `bold 15px ${SERIF}`; ctx.fillStyle = on ? COL.selText : COL.text; ctx.textAlign = 'center';
     ctx.fillText(on ? '▶▶ SKIP' : 'SKIP', b.x + b.w / 2, b.y + 26); ctx.textAlign = 'left'; ctx.restore();
   }
+  if (skipVisible() && !UI.doc && !UI.log && MAP) {
+    const b = LOG_BTN;
+    ctx.save(); ctx.globalAlpha = 0.8; panel(b.x, b.y, b.w, b.h);
+    ctx.font = `bold 15px ${SERIF}`; ctx.fillStyle = COL.text; ctx.textAlign = 'center';
+    ctx.fillText('LOG', b.x + b.w / 2, b.y + 26); ctx.textAlign = 'left'; ctx.restore();
+  }
+  if (UI.log) renderLog();
   if (UI.toast) {
     const a = Math.min(1, (2600 - UI.toast.t) / 400, UI.toast.t / 200);
     ctx.font = `16px ${FONT}`; const w = ctx.measureText(UI.toast.text).width + 44;
@@ -2013,7 +2091,7 @@ function renderMenu() {
     ctx.fillText(G.items.length ? '아이템을 고르면 설명이 보입니다.' : '아무것도 갖고 있지 않다.', px + 20, py + 40);
   }
   ctx.font = `13px ${FONT}`; ctx.fillStyle = COL.dim;
-  ctx.fillText('이동: 방향키/WASD·탭    결정: Z/Enter/Space·탭    메뉴: X/Esc    지도: M    소리: N', 18, SH - 16);
+  ctx.fillText('이동: 방향키/WASD·탭    결정: Z/Enter·탭    메뉴: X/Esc    지도: M    기록: L    소리: N', 18, SH - 16);
 }
 const TITLE_MENU = { x: 278, y: 290, w: 260, row: 36 };
 const TITLE_OPTS = () => ['NEW GAME', 'CONTINUE', 'LOAD', 'ENDINGS'].concat(endingsSeen().length ? ['RECORD'] : [], allEndingsSeen() ? ['GALLERY', 'LAST SEAT'] : [], [`OPTION — SOUND ${Sound.on ? 'ON' : 'OFF'}`, `LANGUAGE — ${LANG === 'en' ? 'ENGLISH' : '한국어'}`], endingsSeen().includes('secret') ? ['EAT'] : []);
