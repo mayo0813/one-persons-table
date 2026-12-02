@@ -279,9 +279,17 @@ const Sound = {
   },
   bar(tr, st) {
     const rot = Math.min(1, this.rot() + (tr.rot || 0) * 0.5), R = Math.random;
-    const beat = tr.beat * (1 + rot * 0.22), dur = beat * tr.steps, t = this.next;
+    const dayRot = this.rot();   // 트랙 고유 값 없이, 날짜만으로 정해지는 섬뜩함 (0 ~ 1)
+    const wind = dayRot > 0.6 && st.bar % 8 === 7 && R() < dayRot;   // 태엽이 풀리듯 늘어지는 마디
+    const beat = tr.beat * (1 + rot * 0.35) * (wind ? 1.35 : 1), dur = beat * tr.steps, t = this.next;
     const prog = (st.cycle % 2 === 1 && tr.progB) ? tr.progB : tr.prog;
-    const [root, q] = prog[st.bar % prog.length], iv = this.CH[q];
+    const [root, q0] = prog[st.bar % prog.length];
+    let q = q0;
+    if (dayRot > 0.55 && (q === 'M' || q === 'M7' || q === 'add9') && R() < dayRot * 0.55) q = R() < 0.7 ? 'm' : 'aug';   // 밝은 화음이 어두워진다
+    let iv = this.CH[q];
+    if (dayRot > 0.8 && R() < 0.35) iv = iv.concat([6]);              // 삼전음이 섞인다
+    // 밝은 음계도 뒤로 갈수록 단조로 기운다
+    const scale = dayRot > 0.45 && tr.scale.includes(4) ? tr.scale.map(x => x === 4 ? 3 : x === 9 ? 8 : (x === 11 && dayRot > 0.7) ? 10 : x) : tr.scale;
     const wob = (R() * 2 - 1) * rot * 22 - rot * 10;                 // 마디마다 조금씩 다른 음높이(늘어진 테이프)
     const cut = (tr.dark ? 620 : 1100) - rot * 380;
     // 패드
@@ -291,7 +299,7 @@ const Sound = {
     this.tone(this.hz(root - 12, wob), t, dur * 0.95, tr.bass, 'sine', this.out());
     if (rot > 0.55 && st.bar % 4 === 3) this.tone(this.hz(root - 6, wob), t + dur * 0.5, dur * 0.6, tr.bass * 0.55 * rot, 'sine', this.out());   // 어긋난 낮은 음
     // 가락 — 음계에서 고른 음들 가운데, 화음 음을 중심으로 조금씩 움직인다
-    const pcs = new Set(tr.scale.map(x => (tr.key + x) % 12)), chord = new Set(iv.map(x => (root + x) % 12));
+    const pcs = new Set(scale.map(x => (tr.key + x) % 12)), chord = new Set(iv.map(x => (root + x) % 12));
     const pool = []; for (let m = tr.hi - 10; m <= tr.hi + 11; m++) if (pcs.has(m % 12) || chord.has(m % 12)) pool.push(m);
     const near = (m, only) => { let b = pool[0], bd = 99; for (const p of pool) { if (only && !chord.has(p % 12)) continue; const dd = Math.abs(p - m) + R() * 1.5; if (dd < bd) { bd = dd; b = p; } } return b; };
     const pat = this.RHY[tr.steps], pos = st.bar % 4;
@@ -305,13 +313,15 @@ const Sound = {
     st.motif = motif;
     const start = pool.indexOf(near(st.last + (st.last > tr.hi + 5 ? -4 : st.last < tr.hi - 5 ? 4 : 0), true));
     let lastNote = st.last;
-    for (const n of motif) {
+    const hush = dayRot > 0.8 && R() < 0.12;                           // 가락이 통째로 사라지는 마디
+    for (const n of (hush ? [] : motif)) {
       if (R() < rot * 0.3) continue;                                 // 빠지는 음
       let m = pool[Math.max(0, Math.min(pool.length - 1, start + n.d))];
       if (n.s === 0) m = near(m, true);
-      if (R() < rot * 0.14) m += R() < 0.5 ? -1 : 1;                   // 틀린 음
-      const cents = wob + (R() * 2 - 1) * rot * 18, tt = t + n.s * beat + (R() * 2 - 1) * 0.012 + (R() < rot * 0.2 ? beat * 0.33 : 0);
+      if (R() < rot * 0.2) m += R() < 0.5 ? -1 : 1;                    // 틀린 음
+      const cents = wob + (R() * 2 - 1) * rot * 18 - (wind ? n.s * 30 * dayRot : 0), tt = t + n.s * beat + (R() * 2 - 1) * 0.012 + (R() < rot * 0.2 ? beat * 0.33 : 0);
       this.box(m, tt, beat * (3 + R() * 2.5), tr.box * (n.s === 0 ? 1 : 0.72 + R() * 0.25), cents);
+      if (dayRot > 0.7 && R() < (dayRot - 0.55) * 0.6) this.box(m + 1, tt + 0.03, beat * 2.5, tr.box * 0.45, cents + 14);   // 반음 붙은 겹음
       if (!tr.dark && n.s === 0 && R() < 0.3) this.box(m - (R() < 0.5 ? 12 : 5), tt + beat * 0.5, beat * 3, tr.box * 0.4, cents);   // 가끔 따라붙는 아랫음
       lastNote = m;
     }
@@ -321,6 +331,17 @@ const Sound = {
     if (tr.amb === 'creak' && R() < 0.10 + rot * 0.1) this.air(t + R() * dur, 0.5 + R() * 0.5, 0.02, 700 + R() * 500, 9, 260);
     if (tr.amb === 'toll' && st.bar % 8 === 6) { this.box(root + 12, t, dur * 2.5, 0.07, wob); this.box(root + 19, t + 0.02, dur * 2, 0.03, wob); }
     if (rot > 0.4 && R() < (rot - 0.3) * 0.25) this.air(t + R() * dur, 1.4, 0.014, 1800 + R() * 900, 14, -500);      // 멀리서 긁는 소리
+    // 뒤로 갈수록 덧붙는 층 (DAY 3부터 조금씩)
+    if (dayRot >= 0.3) this.pad(tr.key - 24, t, dur, 0.018 + dayRot * 0.04, -dayRot * 30, 240, 'sine');          // 화음을 따라가지 않는 낮은 웅웅거림
+    if (dayRot >= 0.65) this.pad(tr.key - 18, t + dur * 0.3, dur, 0.012 + (dayRot - 0.6) * 0.04, 8, 300, 'sine'); // 그 위의 삼전음
+    if (dayRot > 0.45 && R() < (dayRot - 0.35) * 0.4) {             // 속삭임 같은 숨소리
+      const wt = t + R() * dur, f = 900 + R() * 1500;
+      this.air(wt, 0.7 + R() * 0.7, 0.01 + dayRot * 0.012, f, 7, (R() * 2 - 1) * 700);
+      this.air(wt + 0.18, 0.5 + R() * 0.5, 0.008 + dayRot * 0.01, f * 1.6, 8, (R() * 2 - 1) * 500);
+    }
+    if (dayRot > 0.6 && st.bar % 2 === 0 && !(typeof Chase !== 'undefined' && Chase.active)) {   // 먼 심장 소리
+      this.tone(48, t + 0.05, 0.18, 0.05 * dayRot, 'sine', this.out()); this.tone(44, t + 0.33, 0.2, 0.04 * dayRot, 'sine', this.out());
+    }
     // 추격 중 — 낮은 맥박
     if (typeof Chase !== 'undefined' && Chase.active) {
       const hot = Chase.mons && Chase.mons.some(m => !m.gone && m.state === 'chase'), gap = hot ? 0.36 : 0.78;
