@@ -370,7 +370,10 @@ const Input = {
     });
     window.addEventListener('keyup', e => this.down.delete(e.code));
     window.addEventListener('blur', () => this.down.clear());
-    canvas.addEventListener('wheel', e => { if (UI.log) { UI.log.wheel = (UI.log.wheel || 0) + (e.deltaY < 0 ? 3 : -3); e.preventDefault(); } }, { passive: false });
+    canvas.addEventListener('wheel', e => {
+      if (UI.log) { UI.log.wheel = (UI.log.wheel || 0) + (e.deltaY < 0 ? 3 : -3); e.preventDefault(); }
+      else if (UI.gallery && !UI.gallery.view) { UI.gallery.wheel = (UI.gallery.wheel || 0) + (e.deltaY > 0 ? 1 : -1); e.preventDefault(); }
+    }, { passive: false });
     canvas.addEventListener('pointerdown', e => {
       Sound.init();
       const r = canvas.getBoundingClientRect();
@@ -2158,6 +2161,10 @@ function updateGallery() {
   if (Input.cancel()) { UI.gallery = null; Sound.sfx('select'); return; }
   if (Input.hit('Tab') || Input.hit('KeyQ') || Input.hit('KeyE')) { Gl.tab = 1 - Gl.tab; Gl.idx = 0; Sound.sfx('cursor'); return; }
   const n = galleryCount(Gl), cols = Gl.tab === 0 ? GAL.cols : 1;
+  if (Gl.wheel) {   // 마우스 휠: 한 칸에 한 줄씩
+    const w = Gl.wheel; Gl.wheel = 0;
+    if (n) { const ni = Math.max(0, Math.min(n - 1, Gl.idx + w * cols)); if (ni !== Gl.idx) { Gl.idx = ni; Sound.sfx('cursor'); } }
+  }
   if (n) {
     if (d === 'left') { if (Gl.tab === 1) { Gl.tab = 0; Gl.idx = 0; } else Gl.idx = Math.max(0, Gl.idx - 1); Sound.sfx('cursor'); }
     if (d === 'right') { if (Gl.tab === 1) { Gl.tab = 0; Gl.idx = 0; } else Gl.idx = Math.min(n - 1, Gl.idx + 1); Sound.sfx('cursor'); }
