@@ -364,6 +364,13 @@ const MAPS = {
     },
     events: [
       { id: 'stairs', x: 1, y: 1, touch: async () => {
+        if (G.day === 5 && G.phase === 2 && once('d5_stairs')) {   // 올라갔는데 다시 1층 — 두 번째에는 올라가진다
+          await transfer('hall1', 2, 2, 'right');
+          await scare('stairs', 500);
+          await narr('계단을 올라갔는데, 다시 1층 복도다.');
+          await think('(분명히 한 층을 올라갔다.)');
+          return;
+        }
         await transfer('hall2', 19, 2, 'down');
         if (G.day === 5 && G.phase === 2 && !has('old_letter') && once('d5_up')) {   // 교실로 가는 길에 화장실의 모모 쪽으로 끈다
           await narr('화장실 쪽에서 물 트는 소리가 난다.');

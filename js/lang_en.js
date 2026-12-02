@@ -1799,4 +1799,6 @@ const EN = {"2층":"2F",
 "교탁이다. 꽃병에 생화가 꽂혀 있다. 조화가 아니다.":"The teacher's desk. A vase of fresh flowers sits on it. They're not fake.",
 "대화 기록":"Log",
 "아직 기록이 없다.":"Nothing here yet.",
-"이동: 방향키/WASD·탭    결정: Z/Enter·탭    메뉴: X/Esc    지도: M    기록: L    소리: N":"Move: Arrows/WASD·Tap    OK: Z/Enter·Tap    Menu: X/Esc    Map: M    Log: L    Sound: N"};
+"이동: 방향키/WASD·탭    결정: Z/Enter·탭    메뉴: X/Esc    지도: M    기록: L    소리: N":"Move: Arrows/WASD·Tap    OK: Z/Enter·Tap    Menu: X/Esc    Map: M    Log: L    Sound: N",
+"계단을 올라갔는데, 다시 1층 복도다.":"I went up the stairs, but I'm back in the 1F hallway.",
+"(분명히 한 층을 올라갔다.)":"(I definitely went up a floor.)"};
