@@ -38,7 +38,7 @@ ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ assets */
 const IMG = {};
-const ASSET_V = 2026120912;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
+const ASSET_V = 2026120913;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
 const ASSET_LIST = {
   characters: ['hero_m', 'hero_f', 'yuri', 'ian', 'momo', 'teacher', 'student_1', 'student_2', 'student_3', 'student_4',
     'hero_m_pose', 'hero_f_pose', 'yuri_pose'],
@@ -2552,22 +2552,27 @@ function renderTitle(now) {
   const T = UI.title;
   const titleKey = allEndingsSeen() && IMG.cg_title_after ? 'cg_title_after' : 'cg_title';   // 결말을 다 보면 주인 없는 식탁으로
   if (IMG[titleKey]) { ctx.drawImage(IMG[titleKey], 0, 0, SW, SH); markCgSeen(titleKey); }
-  const g = ctx.createLinearGradient(0, 80, 0, 300);
-  g.addColorStop(0, 'rgba(12,14,26,0)'); g.addColorStop(0.5, 'rgba(12,14,26,0.55)'); g.addColorStop(1, 'rgba(12,14,26,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 80, SW, 220);
+  const g = ctx.createLinearGradient(0, 110, 0, 280);   // 제목 뒤 어두운 띠 — 밝은 스테인드글라스 위에서도 읽히게
+  g.addColorStop(0, 'rgba(8,6,12,0)'); g.addColorStop(0.3, 'rgba(8,6,12,0.82)'); g.addColorStop(0.75, 'rgba(8,6,12,0.82)'); g.addColorStop(1, 'rgba(8,6,12,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 110, SW, 170);
+  ctx.lineJoin = 'round';
   ctx.textAlign = 'center';
   ctx.font = `bold 54px ${SERIF}`;
   {   // 「한 사람 몫의」는 연보라빛 흰색, 「식탁」만 붉게
     const a = L('한 사람 몫의 ', "One Person's "), b = L('식탁', 'Table'), wa = ctx.measureText(a).width, wb = ctx.measureText(b).width, x0 = Math.round(SW / 2 - (wa + wb) / 2);
     ctx.textAlign = 'left';
     ctx.fillStyle = '#000'; ctx.fillText(a + b, x0 + 3, 199);
-    ctx.fillStyle = '#ece6f4'; ctx.fillText(a, x0, 196);
-    ctx.fillStyle = '#c4283a'; ctx.fillText(b, x0 + wa, 196);
+    ctx.strokeStyle = '#08060c'; ctx.lineWidth = 6; ctx.strokeText(a, x0, 196); ctx.strokeText(b, x0 + wa, 196);
+    ctx.fillStyle = '#f4f0fa'; ctx.fillText(a, x0, 196);
+    ctx.fillStyle = '#e0303f'; ctx.fillText(b, x0 + wa, 196);
     ctx.textAlign = 'center';
   }
-  ctx.font = `15px ${SERIF}`; ctx.fillStyle = COL.name;
+  ctx.font = `bold 16px ${SERIF}`;
   if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
-  ctx.fillText(L("ONE PERSON'S TABLE", '한 사람 몫의 식탁'), SW / 2 + 3, 232);
+  { const sub = L("ONE PERSON'S TABLE", '한 사람 몫의 식탁');
+    ctx.strokeStyle = '#08060c'; ctx.lineWidth = 4; ctx.strokeText(sub, SW / 2 + 3, 233);
+    ctx.fillStyle = '#ddd2ec'; ctx.fillText(sub, SW / 2 + 3, 233); }
+  ctx.lineWidth = 1; ctx.lineJoin = 'miter';
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   ctx.fillStyle = '#ece6f4'; ctx.fillRect(SW / 2 - 160, 248, 320, 2);
   pxDiamond(SW / 2, 249, 4, '#c4283a', '#6a1420');
@@ -2582,8 +2587,6 @@ function renderTitle(now) {
     ctx.fillStyle = i === T.idx ? COL.selText : ((o === 'CONTINUE' || o === 'LOAD') && !T.hasSave ? COL.dim : (o === 'EAT' ? '#c4283a' : o === 'LAST SEAT' ? '#ece6f4' : '#b8aed0'));
     ctx.fillText(o, SW / 2, y + M.row - 14 + (o.startsWith('OPTION') || o.startsWith('LANGUAGE') ? 0 : 1));
   });
-  ctx.font = `12px ${FONT}`; ctx.fillStyle = 'rgba(60,56,74,0.75)';
-  ctx.fillText('v5.3 — 기획서 v2.0 · 스크립트 v2.1', SW / 2, SH - 16);
   // 마지막으로 본 엔딩이 남긴 흔적
   const lastEnd = lastEnding(), info = lastEnd && ENDINGS_INFO.find(e => e.id === lastEnd);
   if (info && info.trace) {
