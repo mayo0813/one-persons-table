@@ -1827,4 +1827,6 @@ const EN = {"2층":"2F",
 "교실 — 원래 내 자리(빈 책상)의 서랍":"Classroom — the drawer of my original seat (the empty desk)",
 "2층":"2F",
 "지하실":"Basement",
-"이동: 방향키/WASD·탭    결정: Z/Enter/Space·탭    메뉴: X/Esc    지도: M    기록: L    빨리 넘기기: C    소리: N":"Move: Arrows/WASD·Tap    OK: Z/Enter/Space·Tap    Menu: X/Esc    Map: M    Log: L    Skip: C    Sound: N"};
+"이동: 방향키/WASD·탭    결정: Z/Enter/Space·탭    메뉴: X/Esc    지도: M    기록: L    빨리 넘기기: C    소리: N":"Move: Arrows/WASD·Tap    OK: Z/Enter/Space·Tap    Menu: X/Esc    Map: M    Log: L    Skip: C    Sound: N",
+"우리 학교의 교리 1장은 좋아하는 사람 이름을 많이 부르는 거야.":"Chapter one of our school's doctrine is calling the name of the person you like, a lot.",
+"그러니까 내가 많이 불러 줄게. 매일.":"So I'll call yours a lot. Every day."};

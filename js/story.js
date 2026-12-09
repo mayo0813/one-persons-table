@@ -1203,8 +1203,8 @@ async function startDay2() {
   await say('yuri', '{N}. 일어났어?', 0);
   await say('hero', '……어? 나 분명 기숙사에서 잤는데.', 1);
   await say('yuri', '응. 가끔 그래.', 0);
-  await say('yuri', '교리 1장. 사랑하는 이의 이름을 부르래. 내 이름이랑 구별이 안 될 때까지.', 0);
-  await say('yuri', '그러니까 매일 불러 줄게. ……{N}.', 5);
+  await say('yuri', '우리 학교의 교리 1장은 좋아하는 사람 이름을 많이 부르는 거야.', 0);
+  await say('yuri', '그러니까 내가 많이 불러 줄게. 매일.', 5);
   heroPose(null);
   await move(y, 'Ru'); player.dir = 'up';
   await think('(시계는 오늘도 8시 13분이다. 날짜도 3월 13일로 동일하다.)');
