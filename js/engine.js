@@ -38,7 +38,7 @@ ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ assets */
 const IMG = {};
-const ASSET_V = 2026120905;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
+const ASSET_V = 2026120906;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
 const ASSET_LIST = {
   characters: ['hero_m', 'hero_f', 'yuri', 'ian', 'momo', 'teacher', 'student_1', 'student_2', 'student_3', 'student_4',
     'hero_m_pose', 'hero_f_pose', 'yuri_pose'],
