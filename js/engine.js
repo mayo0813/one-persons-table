@@ -38,7 +38,7 @@ ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ assets */
 const IMG = {};
-const ASSET_V = 2026120910;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
+const ASSET_V = 2026120911;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
 const ASSET_LIST = {
   characters: ['hero_m', 'hero_f', 'yuri', 'ian', 'momo', 'teacher', 'student_1', 'student_2', 'student_3', 'student_4',
     'hero_m_pose', 'hero_f_pose', 'yuri_pose'],
@@ -606,6 +606,7 @@ function logPush(o) {
   if (last && last.style === 'choice' && last.text.slice(2).replace(/[.。]$/, '') === o.text.replace(/[.。]$/, '')) LOG.pop();
   LOG.push(o); if (LOG.length > LOG_MAX) LOG.shift(); if (UI.log) UI.log.cache = null; }
 const LOG_BTN = { x: SW - 228, y: 12, w: 104, h: 40 };
+function roamLogBtn() { return { x: hasMap() ? SW - 340 : SW - 228, y: 12, w: 104, h: 40 }; }   // 돌아다닐 때: MENU·지도 옆
 const LOG_UI = { x: 40, y: 40, w: SW - 80, h: SH - 80 };
 function openLog() { Sound.sfx('select'); UI.log = { scroll: 0, cache: null, fresh: true }; }
 function logLines() {
@@ -1433,7 +1434,7 @@ function frame(now) {
   if (UI.glitch > 0) UI.glitch -= dt;
   if (UI.scare) UI.scare.t += dt;
   if (!busy && MAP && !UI.title) updatePhantoms();
-  if (typeof Chase !== 'undefined' && Chase.active && !busy && MAP && !UI.title && !UI.menu && !UI.slots) Chase.update(dt);
+  if (typeof Chase !== 'undefined' && Chase.active && !busy && MAP && !UI.title && !UI.menu && !UI.slots && !UI.log) Chase.update(dt);
   if (MAP && !UI.title) for (const e of EVENTS) if (e.watch && visible(e) && !e.moving) {   // 주인공 쪽으로 고개를 돌린다
     const dx = player.x - e.x, dy = player.y - e.y;
     e.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -1444,7 +1445,8 @@ function frame(now) {
   if (Input.hit('KeyN')) { Sound.toggle(); toast(Sound.on ? '소리 켬' : '소리 끔'); }   // M은 지도
 
   if (!UI.title && !UI.nameEntry && !UI.log && !UI.menu && !UI.slots && MAP) {
-    if (Input.hit('KeyL') || (Input.tap && skipVisible() && !UI.doc && inRect(Input.tap, LOG_BTN))) { Input.tap = null; openLog(); }
+    if (Input.hit('KeyL') || (Input.tap && skipVisible() && !UI.doc && inRect(Input.tap, LOG_BTN))
+        || (Input.tap && !busy && hudVisible() && inRect(Input.tap, roamLogBtn()))) { Input.tap = null; openLog(); }
   }
   if (UI.nameEntry) { /* HTML input이 처리 */ }
   else if (UI.log) updateLog();
@@ -1589,6 +1591,8 @@ function renderHUD() {
       const m = MAP_BTN; panel(m.x, m.y, m.w, m.h);
       ctx.font = `bold 15px ${SERIF}`; ctx.fillStyle = COL.text; ctx.textAlign = 'center'; ctx.fillText('지도 (M)', m.x + m.w / 2, m.y + 26); ctx.textAlign = 'left';
     }
+    { const l = roamLogBtn(); panel(l.x, l.y, l.w, l.h);
+      ctx.font = `bold 15px ${SERIF}`; ctx.fillStyle = COL.text; ctx.textAlign = 'center'; ctx.fillText('LOG (L)', l.x + l.w / 2, l.y + 26); ctx.textAlign = 'left'; }
   }
 }
 /* ------------------------------------------------------------------ 방 테두리 · 2칸 벽 (v1.7)
