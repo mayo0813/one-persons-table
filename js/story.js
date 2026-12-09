@@ -210,6 +210,9 @@ const MAPS = {
 
   hall2: {
     name: '2층 복도',
+    signs: [
+      { x: 4, label: '2학년 A반', icon: 'desk' }, { x: 12, label: '화장실', icon: 'drop' }, { x: 16, label: '도서실', icon: 'book' }, { x: 19, label: '1층', icon: 'down' },
+    ],
     rows: [
       'TTTTTTTTTTTTTTTTTTTTT',
       'TWNWDWNWOWNWRWNWLWNST',
@@ -243,7 +246,7 @@ const MAPS = {
           await think('(분명히 한 층을 내려왔다.)');
           return;
         }
-        await transfer('hall1', 1, 2, 'down');
+        await transfer('hall1', 2, 2, 'right');   // 계단 바로 밑이 아니라 옆 칸에 내려선다 (위로 다시 눌러도 되돌아가지 않게)
       } },
       { id: 'libSign', x: 17, y: 1, text: ['『도서관』'] },
       /* 조용한 이상 현상: 다가가면 사라지는 사람 */
@@ -337,6 +340,11 @@ const MAPS = {
 
   hall1: {
     name: '1층 복도',
+    signs: [
+      { x: 1, label: '2층', icon: 'up' }, { x: 3, label: '양호실', icon: 'plus' }, { x: 6, label: '급식실', icon: 'tray' },
+      { x: 10, label: '예배당', icon: 'cross' }, { x: 12, label: '운동장', icon: 'tree' }, { x: 15, label: '교무실', icon: 'paper' },
+      { x: 16, label: '지하실', icon: 'down', dy: -40 }, { x: 18, label: '기숙사', icon: 'bed' },
+    ],
     rows: [
       'TTTTTTTTTTTTTTTTTTTTT',
       'TSWIWWCWWNPWAWNOGWYWT',
@@ -371,7 +379,7 @@ const MAPS = {
           await think('(분명히 한 층을 올라갔다.)');
           return;
         }
-        await transfer('hall2', 19, 2, 'down');
+        await transfer('hall2', 18, 2, 'left');
         if (G.day === 5 && G.phase === 2 && !has('old_letter') && once('d5_up')) {   // 교실로 가는 길에 화장실의 모모 쪽으로 끈다
           await narr('화장실 쪽에서 물 트는 소리가 난다.');
           await think('(저 수도꼭지는 물이 안 나올 텐데.)');
@@ -531,10 +539,11 @@ const MAPS = {
     rim: 'dark',
     hide: ['h'],
     ambience: () => ({ tint: [20, 0, 20, 0.28], bgm: 'night' }),
-    /* DAY 3 첫 추격: 위쪽 서가 사이(h)에 숨고, 가운데 통로를 지나, 맨 아래 안쪽 기록실(a)에서 출석부 → 사다리(L)로 */
+    /* DAY 3 첫 추격: 위쪽 서가 사이(h)에 숨고, 가운데 통로를 지나, 아래쪽 책상(a)에서 출석부 → 사다리(L)로.
+       예배당으로 가는 안쪽 철문(I)은 출석부 책상 바로 아래 벽에 있다 (DAY 6에 열린다) */
     rows: [
       'TTTTTTTTTTTTTTTTT',
-      'TWLWWWWWIWWWWWWGT',
+      'TWLWWWWWWWWWWWWGT',
       'T...............T',
       'T.RRRRhRRRhRRRR.T',
       'T...............T',
@@ -544,9 +553,9 @@ const MAPS = {
       'T...............T',
       'T.RRhRR.K.RRhRR.T',
       'T...............T',
-      'T.RRhRR...RRhRR.T',
-      'T.......a.......T',
-      'TT.............TT',
+      'T.RRhRR.a.RRhRR.T',
+      'T...............T',
+      'TWWWWWWWIWWWWWWWT',
       'TTTTTTTTTTTTTTTTT',
     ],
     legend: {
@@ -563,9 +572,9 @@ const MAPS = {
     async onEnter() { await basementArrive(); },
     events: [
       { id: 'ladder', x: 2, y: 1, touch: async () => { await basementLadder(); } },
-      { id: 'iron', x: 8, y: 1, show: () => G.day >= 6, touch: () => transfer('deepchapel', 9, 14, 'up') },
+      { id: 'iron', x: 8, y: 13, show: () => G.day >= 6, touch: () => transfer('deepchapel', 9, 14, 'up') },
       { id: 'upDoor', x: 15, y: 1, show: () => G.day >= 7, touch: () => transfer('hall1', 16, 2, 'down') },
-      { id: 'att', x: 8, y: 12, action: async () => { await attendanceBook(); } },
+      { id: 'att', x: 8, y: 11, action: async () => { await attendanceBook(); } },
       { id: 'momoB', x: 3, y: 2, sprite: 'momo', dir: 'left', show: () => G.day === 3 && dflag('basement') && !has('attendance'),
         action: async (e) => { if (!(await momoTagCheck())) await say('momo', '가운데 책상. 출석부 봐.', 0); } },
       { id: 'ianB', x: 9, y: 2, sprite: 'ian', dir: 'left', show: () => dflag('ianB') },
@@ -1085,6 +1094,45 @@ function reqGlow() {
   const r = G.flags.req && REQUESTS.find(q => q.id === G.flags.req);
   return r && r.target ? r.target.filter(t => t.map === G.map) : [];
 }
+/* 조사할 곳 — 엔진이 희미한 빛으로 그린다. req: 진행에 꼭 필요한 곳(조금 더 또렷), 나머지는 숨은 물건(아주 희미) */
+const HINTS = [
+  // 꼭 필요한 것
+  { map: 'library', x: 7, y: 7, req: true, when: () => G.day === 1 && !flag('book') },
+  { map: 'cafeteria', x: 4, y: 2, req: true, when: () => G.day === 1 && dflag('lunch') && !has('ticket') },
+  { map: 'chapel', x: 4, y: 9, req: true, when: () => G.day === 2 && !dflag('inClass') && !has('torn_letter') },
+  { map: 'classroom', x: 10, y: 9, req: true, when: () => G.day === 2 && !has('ribbon') },
+  { map: 'basement', x: 8, y: 11, req: true, when: () => G.day === 3 && dflag('basement') && !has('attendance') },
+  { map: 'pastroom', x: 10, y: 9, req: true, when: () => !has('old_letter') },
+  { map: 'basement', x: 8, y: 13, req: true, when: () => G.day === 6 && dflag('basement') && !dflag('deepTalk') },
+  { map: 'deepchapel', x: 8, y: 4, req: true, when: () => G.day === 6 && !flag('plates6') },
+  { map: 'deepchapel', x: 16, y: 4, req: true, when: () => G.day === 6 && flag('plates6') && !has('ritual_record') && (!flag('d6_leverA') || flag('d6_doorD')) },
+  { map: 'deepchapel', x: 17, y: 7, req: true, when: () => G.day === 6 && flag('d6_leverA') && !flag('d6_doorD') && !flag('d6_chase') },
+  { map: 'deepchapel', x: 7, y: 11, req: true, when: () => G.day === 6 && flag('d6_chase') && !dflag('trayThrown') && !flag('d6_trapped') },
+  { map: 'deepchapel', x: 6, y: 12, req: true, when: () => G.day === 6 && dflag('trayThrown') && !flag('d6_trapped') },
+  { map: 'deepchapel', x: 16, y: 14, req: true, when: () => G.day === 6 && flag('d6_chase') && !has('lunchbox') && flag('d6_trapped') },
+  // 숨은 것 (선택)
+  { map: 'classroom', x: 10, y: 9, when: () => G.day === 1 && !flag('desk') },
+  { map: 'library', x: 13, y: 5, when: () => flag('book') && !flag('opt_cookbook') },
+  { map: 'chapel', x: 8, y: 3, when: () => G.day >= 2 && !dflag('inClass') && !flag('altar') },
+  { map: 'cafeteria', x: 14, y: 2, when: () => G.day >= 3 && G.day <= 6 && !flag('fridgeOpen') },
+  { map: 'field', x: 18, y: 8, when: () => G.day >= 3 && !flag('opt_tree') },
+  { map: 'dorm', x: 11, y: 3, when: () => G.day >= 4 && G.day <= 6 && !flag('opt_yuri_drawer') },
+  { map: 'infirmary', x: 8, y: 4, when: () => G.day >= 2 && G.day <= 5 && !flag('clinic_day' + G.day) },
+];
+function hintGlow() {
+  if (!MAP || UI.title) return [];
+  return HINTS.filter(h => h.map === G.map && h.when());
+}
+/* 목표 아래에 함께 보여 줄 남은 필수 일 */
+function objectiveTodo() {
+  const out = [];
+  if (G.day === 2 && G.phase >= 1 && G.phase < 3) {
+    if (!has('torn_letter')) out.push('예배당 — 내가 앉았던 자리의 찬송가');
+    if (!has('ribbon')) out.push('교실 — 원래 내 자리(빈 책상)의 서랍');
+  }
+  return out;
+}
+
 /* 조사·대화가 끝날 때마다 엔진이 부른다 */
 function reqCheck() {
   const id = G.flags.req; if (!id) return;
@@ -1253,7 +1301,7 @@ async function chapelClass() {
   setPhase(1);
   banner('DAY 2', '나눔');
   await wait(1200);
-  objective('점심시간 — 급식실로');
+  objective('찬송가 사이를 살펴보고, 점심시간에 급식실로');
   if (G.day === 2) await requestMorning();
 }
 
@@ -1577,7 +1625,7 @@ async function attendanceBook() {
   await narr('……마지막 줄까지, 전부 내 이름이다.');
   give('attendance'); gain('cult_truth', 10);
   const m = ev('momoB'); m.hidden = false;
-  const spot = [[7, 12], [9, 12], [8, 11]].find(([x, y]) => passable(x, y, m)) || [9, 11];
+  const spot = [[7, 11], [9, 11], [8, 12]].find(([x, y]) => passable(x, y, m)) || [9, 12];
   m.x = spot[0]; m.y = spot[1]; m.dir = 'up';
   await say('momo', '다른 반 출석부도 봤어. 거긴 이름이 제각각이야.', 0);
   await say('momo', '이 반만 전부 너야. 열두 줄 다.', 0);
@@ -1596,7 +1644,7 @@ async function attendanceBook() {
     range: 7,
     lines: ['여기 있었잖아.', '아니, 아까는 없었어.', '그랬나?', '그러면 다시 찾자.', '저기.', '아니, 이쪽.', '같이 가.'],
     // 아래쪽(오른편 구석)에서 생겨 뒤에서 쫓아온다 — 아래 칸과 가운데 통로를 돌다가 위로 올라간다
-    mons: [{ id: 'd3', kind: 'shadow', x: 14, y: 13, stun: 1800, speedMul: 1.35, patrol: [[14, 13], [15, 10], [15, 8], [9, 8], [8, 6], [4, 4], [9, 2], [13, 4], [9, 6], [1, 8], [1, 12], [8, 13]] }],
+    mons: [{ id: 'd3', kind: 'shadow', x: 14, y: 12, stun: 1800, speedMul: 1.35, patrol: [[14, 12], [15, 10], [15, 8], [9, 8], [8, 6], [4, 4], [9, 2], [13, 4], [9, 6], [1, 8], [1, 12], [8, 12]] }],
   });
   objective('사다리로 올라가자');
 }
@@ -1797,6 +1845,7 @@ Object.assign(MAPS, {
     },
     async onEnter() {
       if (once('pastEnter')) { await narr('문을 열었는데…… 다른 교실이다.'); await think('(같은 교실이다. 그런데 처음 와 보는 곳이다.)'); }
+      if (!has('old_letter')) objective('과거의 교실 — 내 자리였던 책상을 살펴보자');
     },
     events: [
       { id: 'door', x: 15, y: 1, touch: async () => { await transfer('hall2', 4, 2, 'down'); } },
@@ -1854,7 +1903,7 @@ Object.assign(MAPS, {
       { id: 'box', x: 16, y: 4, deco: drawRecordBox, action: async () => { if (G.day === 6 && flag('d6_doorD') && !has('ritual_record')) await branch('d6_record', recordBox); else await recordBox(); } },
       { id: 'leverA', x: 2, y: 1, deco: (c, x, y) => drawLever(c, x, y, flag('d6_leverA')), action: async () => { await narr(flag('d6_leverA') ? '모모가 손잡이를 붙잡고 있다.' : '벽에 박힌 손잡이다. 기록함 쪽으로 쇠줄이 이어져 있다.'); } },
       { id: 'leverB', x: 17, y: 7, block: true, deco: (c, x, y) => drawLever(c, x, y + 6, flag('d6_doorD')), action: async () => { await leverB(); } },   // 안쪽(예배당 쪽) 벽 앞에 선 레버
-      { id: 'leverC', x: 1, y: 11, block: true, deco: (c, x, y) => drawLever(c, x, y + 6, flag('d6_sideClosed')), action: async () => { await leverC(); } },   // 옆방 밖, 복도 왼쪽 끝
+      { id: 'leverC', x: 6, y: 12, deco: (c, x, y) => drawLever(c, x, y, flag('d6_sideClosed')), action: async () => { await leverC(); } },   // 옆방 문 오른쪽 벽 (식판 바로 옆)
       { id: 'tray', x: 7, y: 11, block: false, deco: drawTray, show: () => G.day === 6 && !!flag('d6_chase'), action: async () => { await throwTray(); } },
       { id: 'boxD', x: 16, y: 14, action: async () => { await emptyLunchbox(); } },
       { id: 'momoD', x: 10, y: 14, sprite: 'momo', dir: 'up', show: () => G.day === 6 && dflag('deepTalk') && !dflag('momoGone') && !dflag('momoAtLever'),
@@ -2338,8 +2387,8 @@ async function momoDeepInvite(e) {
   await say('momo', '누가 열었는지는 몰라. 우리더러 들어오라는 거겠지. ……가자.', 1);
   dflag('basement', true);
   await transfer('basement', 2, 2, 'down');
-  await narr('기록실 안쪽, 철문을 감고 있던 쇠사슬이 바닥에 풀려 있다.');
-  objective('기록실 안쪽 철문으로');
+  await narr('출석부가 있던 책상 아래, 철문을 감고 있던 쇠사슬이 바닥에 풀려 있다.');
+  objective('출석부 책상 아래의 철문으로');
 }
 
 /* D6-04 지하 예배당 도착 */
@@ -2442,7 +2491,7 @@ async function throwTray() {
   if (!Chase.active) { await narr('빈 금속 식판이다.'); return; }
   sfx('clank');
   await narr('빈 금속 식판을 옆방 쪽으로 던진다. 쇳소리가 길게 울린다.');
-  Chase.noise(3, 14, 40);
+  Chase.noise(3, 14, 40); dflag('trayThrown', true);
   objective('실패체가 옆방에 들어가면 — 옆방 문 레버를 내리자');
 }
 async function leverC() {
@@ -2494,13 +2543,13 @@ async function deepExit() {
   if (G.day === 6 && (Chase.active || flag('d6_chase'))) {
     if (!has('lunchbox')) { await narr('아직 빈 도시락을 찾지 못했다.'); player.y = 14; return; }
     if (Chase.active) { Chase.stop(); Chase.cleared(); }
-    await transfer('basement', 8, 2, 'down');
+    await transfer('basement', 9, 12, 'up');
     await checkIan();
     return;
   }
   if (G.day === 6 && !has('ritual_record')) { await say('momo', '아직이야. 접시랑 기록부터.', 0); player.y = 14; return; }
   if (Chase.active) Chase.stop();
-  await transfer('basement', 8, 2, 'down');
+  await transfer('basement', 9, 12, 'up');
 }
 /* D6-10 이안 / 수첩을 닫다 → D6-11 마지막 밤 */
 async function day6Ian() { await checkIan(); }
