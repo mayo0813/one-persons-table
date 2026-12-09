@@ -38,7 +38,7 @@ ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ assets */
 const IMG = {};
-const ASSET_V = 2026120914;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
+const ASSET_V = 2026120915;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
 const ASSET_LIST = {
   characters: ['hero_m', 'hero_f', 'yuri', 'ian', 'momo', 'teacher', 'student_1', 'student_2', 'student_3', 'student_4',
     'hero_m_pose', 'hero_f_pose', 'yuri_pose'],
@@ -1366,6 +1366,7 @@ const KEYS_DOC = () => ({ type: 'paper', title: '조작 방법', lines: [
   '대화 기록 — L',
   '읽은 대사 빨리 넘기기 — C / Tab',
   '소리 켜기 · 끄기 — N',
+  '화면 아래 조작 안내 숨기기 · 보이기 — H',
   '',
   '~마우스 클릭이나 터치로도 할 수 있습니다.',
   '~이 안내는 메뉴의 「조작 방법」에서 다시 볼 수 있습니다.'] });
@@ -1485,6 +1486,7 @@ function frame(now) {
   updateEntity(player, busy ? dtx : dt);
   if (Input.hit('F2')) UI.debug = !UI.debug;
   if (Input.hit('KeyN')) { Sound.toggle(); toast(Sound.on ? '소리 켬' : '소리 끔'); }   // M은 지도
+  if (Input.hit('KeyH')) toggleKeyStrip();
 
   if (!UI.title && !UI.nameEntry && !UI.log && !UI.menu && !UI.slots && MAP) {
     if (Input.hit('KeyL') || (Input.tap && skipVisible() && !UI.doc && inRect(Input.tap, LOG_BTN))
@@ -1710,7 +1712,18 @@ function renderHUD() {
     }
     { const l = roamLogBtn(); panel(l.x, l.y, l.w, l.h);
       ctx.font = `bold 15px ${SERIF}`; ctx.fillStyle = COL.text; ctx.textAlign = 'center'; ctx.fillText('LOG (L)', l.x + l.w / 2, l.y + 26); ctx.textAlign = 'left'; }
+    drawKeyStrip();
   }
+}
+/* 조작 키 안내 — 돌아다니는 동안 화면 아래에 늘 (H로 숨기기/보이기) */
+let KEY_STRIP = (() => { try { return localStorage.getItem('opt_keystrip') !== '0'; } catch (e) { return true; } })();
+function toggleKeyStrip() { KEY_STRIP = !KEY_STRIP; try { localStorage.setItem('opt_keystrip', KEY_STRIP ? '1' : '0'); } catch (e) {} }
+function drawKeyStrip() {
+  ctx.font = `13px ${FONT}`;
+  const txt = KEY_STRIP ? T('이동 WASD·방향키   조사·결정 Z/Enter/Space   메뉴 Esc   지도 M   기록 L   빨리 넘기기 C   소리 N   안내 숨기기 H') : T('조작 안내 보기 H');
+  const w = Math.ceil(ctx.measureText(txt).width) + 24, x = Math.round((SW - w) / 2), y = SH - 30;
+  ctx.fillStyle = 'rgba(8,6,12,0.72)'; ctx.fillRect(x, y, w, 22);
+  ctx.fillStyle = KEY_STRIP ? '#d8cee6' : '#8a809a'; ctx.textAlign = 'center'; ctx.fillText(txt, SW / 2, y + 16); ctx.textAlign = 'left';
 }
 /* ------------------------------------------------------------------ 방 테두리 · 2칸 벽 (v1.7)
    지도 문자 'T'는 그림 대신 검은 칸이다. 방과 맞닿은 면에는 밝은 천장 테두리 띠를 그린다.

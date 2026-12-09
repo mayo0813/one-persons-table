@@ -1829,4 +1829,7 @@ const EN = {"2층":"2F",
 "지하실":"Basement",
 "이동: 방향키/WASD·탭    결정: Z/Enter/Space·탭    메뉴: X/Esc    지도: M    기록: L    빨리 넘기기: C    소리: N":"Move: Arrows/WASD·Tap    OK: Z/Enter/Space·Tap    Menu: X/Esc    Map: M    Log: L    Skip: C    Sound: N",
 "우리 학교의 교리 1장은 좋아하는 사람 이름을 많이 부르는 거야.":"Chapter one of our school's doctrine is calling the name of the person you like, a lot.",
-"그러니까 내가 많이 불러 줄게. 매일.":"So I'll call yours a lot. Every day."};
+"그러니까 내가 많이 불러 줄게. 매일.":"So I'll call yours a lot. Every day.",
+"이동 WASD·방향키   조사·결정 Z/Enter/Space   메뉴 Esc   지도 M   기록 L   빨리 넘기기 C   소리 N   안내 숨기기 H":"Move WASD/Arrows   Examine Z/Enter/Space   Menu Esc   Map M   Log L   Skip C   Sound N   Hide H",
+"조작 안내 보기 H":"Show controls H",
+"화면 아래 조작 안내 숨기기 · 보이기 — H":"Hide / show the controls bar — H"};
