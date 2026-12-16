@@ -1661,7 +1661,7 @@ async function day3Escaped() {
 
 /* D3-08 냉장고와 이름표 (선택, 진실 +10) — DAY 4 전에는 식재료라고 말하지 않는다 */
 async function fridge() {
-  if (G.day < 3) { await narr('냉장고 문은 열리지 않았다. 안에서 웅— 하고 낮은 소리만 들렸다.'); return; }
+  if (G.day < 3) { await narr('냉장고 문은 닫혀 있다. 안에서 웅— 하고 낮은 소리만 들렸다.'); return; }
   if (once('fridgeOpen')) {
     sfx('door');
     Sound.silence(1400); glitch(260);
@@ -1781,7 +1781,7 @@ async function yuriTalk3(e) {
   await say('yuri', '응. 진짜야.', 1);
   await say('yuri', '그런데 넌 아직도 내 눈앞에 있네. 이상하지?', 5);
   await think('(유리는 내내 내가 서 있는 바닥만 내려다보고 있었다.)');
-  await say('yuri', '오늘 밤엔 옆 침대에 가 있을게. 이번엔 진짜로.', 1);
+  await say('yuri', '오늘 밤엔 미리 가 있을게.', 1);
   e.dir = 'up';
   setPhase(3);
   objective('기숙사로 가서 자자');
@@ -3355,7 +3355,7 @@ async function yuriTalk6(e) {
   const c = await ask(['몇 번이나 실패했는데?', '모모한테는 무슨 짓을 했어?']);
   if (c === 0) {
     await say('hero', '몇 번이나 실패했는데?', 2);
-    await say('yuri', '어느 날부턴가 세는 걸 그만뒀어.', 0);
+    await say('yuri', '백열일곱 번. 이번이 백열여덟 번째야.', 0);
     await say('yuri', '넌 매번 한 숟가락을 남겼어. 그거 때문에 매번 처음부터 다시 해야 했어.', 2);
     await say('yuri', '그러니까 이번엔 남기지 말자. 너도, 나도.', 5);
   } else {

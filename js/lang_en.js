@@ -2563,4 +2563,7 @@ const EN = {"2층":"2F",
 "천천히 봐. 여기 새겨진 이름마다 다 주인이 있었어.":"Take your time. Everything here used to be someone.",
 "유리에게 먹혔다. 다음 날에도 도시락은 두 개였다. 유리는 둘 다 먹어치웠다.":"I was eaten by Yuri. The next day there were still two lunchboxes. Yuri ate both of them alone.",
 "아직 모르는 게 많을 때 식탁에서 일어난다.":"Get up from the table, with much still unknown.",
-"우리는 끝내 하나가 되지 못했다. 멈춰 있던 시간이 다시 흐르기 시작한다.":"Without becoming part of each other, the clock began to move."};
+"우리는 끝내 하나가 되지 못했다. 멈춰 있던 시간이 다시 흐르기 시작한다.":"Without becoming part of each other, the clock began to move.",
+"냉장고 문은 닫혀 있다. 안에서 웅— 하고 낮은 소리만 들렸다.":"The fridge door is shut. Only a low hum comes from inside.",
+"백열일곱 번. 이번이 백열여덟 번째야.":"A hundred and seventeen times. This is the hundred and eighteenth.",
+"오늘 밤엔 미리 가 있을게.":"Tonight I'll be there before you."};
