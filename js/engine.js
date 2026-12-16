@@ -38,7 +38,7 @@ ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ assets */
 const IMG = {};
-const ASSET_V = 2026121602;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
+const ASSET_V = 2026121603;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
 const ASSET_LIST = {
   characters: ['hero_m', 'hero_f', 'yuri', 'ian', 'momo', 'teacher', 'student_1', 'student_2', 'student_3', 'student_4',
     'hero_m_pose', 'hero_f_pose', 'yuri_pose'],
@@ -1684,10 +1684,11 @@ function timeOfDay() {
 }
 function hudVisible() { return MAP && !UI.black && !UI.doc && !(UI.cg && UI.cgAlpha > 0.4) && UI.fade < 0.5 && !UI.title; }
 function renderHUD() {
-  panel(12, 12, 168, 64);
+  panel(12, 12, 188, 64);
   icon('calendar', 26, 22, COL.gold); icon('clock', 26, 48, COL.gold);
   ctx.font = `bold 17px ${SERIF}`; ctx.fillStyle = COL.text;
   ctx.fillText(`DAY ${G.day}`, 52, 37); ctx.fillText(T(timeOfDay()), 52, 63);
+  if (typeof dateOf === 'function') { ctx.font = `15px ${SERIF}`; ctx.fillStyle = COL.dim; ctx.textAlign = 'right'; ctx.fillText(dateOf(), 186, 37); ctx.textAlign = 'left'; }
   // 목표 — 늘 보이게 (진행에 꼭 필요한 남은 일도 같이)
   if (G.objective && !UI.menu) {
     const todo = typeof objectiveTodo === 'function' ? objectiveTodo() : [];

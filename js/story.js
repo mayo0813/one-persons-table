@@ -1,6 +1,6 @@
 /* 한 사람 몫의 식탁 — 프롤로그 · DAY 1~7 · 결말 5종  (기획서 · 시나리오 대본 v3.0 기준)
    일체회의 일곱 단계 의식 — 인사·나눔·동침·섭취·기억·일체·마지막 식사. DAY는 자연 날짜가 아니라 의식의 단계다.
-   기준 시각은 오전 8시 13분, 칠판과 문서의 날짜는 언제나 3월 13일. 기숙사에서 잠들면 다음 단계의 교실로 재구성된다.
+   아침은 오전 8시 13분에 시작하고, 날짜는 DAY 1 = 3월 13일 ~ DAY 7 = 3월 19일. 이 일주일이 반복된다. 기숙사에서 잠들면 다음 단계의 교실로 재구성된다.
    유리는 끝까지 교리를 믿는다. 식인은 DAY 4 특별한 식사 전까지 명시하지 않는다.
    phase 0 조회 / 1 오전·점심 / 2 방과 후 / 3 밤 */
 'use strict';
@@ -50,8 +50,10 @@ const ITEMS = {
   ian_notebook: { name: '이안의 수첩', get icon() { return iconOf('icon_ian_notebook', 'icon_doctrine'); }, desc: 'DAY 7 빈 교실에 남겨져 있던 수첩. 마지막 장에 내 이름이 있다.', doc: () => fmtDoc(IAN_NOTEBOOK_DOC) },
   zero_report: { name: '최초의 의식', icon: 'icon_zero_report', desc: '일체회의 최초 의식 기록. 원래의 두 사람은 처음부터 여기 없었다.', doc: () => ZERO_DOC },
 };
-/* 칠판·문서의 날짜는 언제나 3월 13일 (DAY는 의식의 단계) */
-const dateOf = () => '3월 13일';
+/* 날짜: DAY 1 = 3월 13일 … DAY 7 = 3월 19일 (이 일주일이 반복된다) */
+const dayDate = d => L(`3월 ${12 + d}일`, `March ${12 + d}`);
+const dateOf = () => dayDate(Math.min(7, Math.max(1, G.day)));
+const PAST_DATE = () => L('6월 12일', 'June 12');   // 과거의 교실 — 반복되는 일주일 바깥의 날
 
 /* 날짜별 플래그 (날이 바뀌면 새로 시작) */
 function dflag(k, v) { return flag(`d${G.day}_${k}`, v); }
@@ -63,15 +65,15 @@ function ambienceForPhase() {
   return { tint: [0, 0, 0, 0], bgm: 'day' };
 }
 
-const clockText = () => G.phase === 0 || (G.phase === 1 && !dflag('lunchStarted'))
-  ? ['시계를 보니 8시 13분이었다.', ...(count('clock') > 1 ? ['아까 봤을 때도 8시 13분이었는데.'] : [])]
-  : G.phase === 1 ? ['점심시간인데, 시계는 8시 13분이다.']
-  : G.phase === 2 ? ['창밖은 저녁인데, 시계는 8시 13분이다.']
-  : ['시계는 8시 13분을 가리키고 있다.', '초침은 한 칸도 움직이지 않았지만, 시계에 귀를 대자 째깍거리는 소리가 들렸다.'];
+const clockText = () => [G.phase === 0 ? '시계를 보니 오전 8시 13분이다.'
+  : G.phase === 1 && !dflag('lunchStarted') ? '시계를 보니 오전 10시 40분이다.'
+  : G.phase === 1 ? '시계를 보니 낮 12시 30분이다.'
+  : G.phase === 2 ? '시계를 보니 오후 4시 20분이다.'
+  : '시계를 보니 밤 10시 5분이다.'];
 
 const BOARD_WORDS = { 1: '사람은 떨어져 있기에 외롭다.', 2: '식사를 통해 상대를 흡수할 수 있다.', 3: '같은 꿈을 꾼다는 것은 같아지고 있다는 증거다.',
   4: '우리는 서로에게 섭취되어야 한다.', 5: '기억은 공유될 수 있다.', 6: '둘은 하나가 된다.' };
-const boardDate = () => '3월 13일';
+const boardDate = () => dateOf();
 const visClassmates = () => G.phase <= 1 && !dflag('lunchStarted');
 const visLunch = () => dflag('lunchStarted') && G.phase === 1;
 const visClass = () => dflag('inClass');
@@ -158,8 +160,8 @@ const MAPS = {
       N: () => G.vars.cult_truth >= 50 && count('winLook') % 2 === 1
         ? ['창밖으로…… 지하실이 보인다.', '여기는 2층인데.']
         : ['창밖으로 산이 보인다.', '나무가 저렇게 많은데 나뭇잎 하나 흔들리지 않는다.'],
-      B: () => [L('칠판 — 『' + BOARD_WORDS[Math.min(6, G.day)] + '』', 'Blackboard — "' + T(BOARD_WORDS[Math.min(6, G.day)]) + '"'), '구석의 날짜는 오늘도 3월 13일이다.'],
-      C: () => G.vars.cult_truth >= 80 ? clockText().concat(['방금 분침이 한 칸 앞으로 갔다가 제자리로 돌아왔다.']) : clockText(),
+      B: () => [L('칠판 — 『' + BOARD_WORDS[Math.min(6, G.day)] + '』', 'Blackboard — "' + T(BOARD_WORDS[Math.min(6, G.day)]) + '"'), L(`구석의 날짜는 ${dateOf()}이다.`, `The date in the corner says ${dateOf()}.`)],
+      C: () => clockText(),
       P: ['교탁이다. 출석부는 선생님이 가져갔다.'],
       d: () => G.phase >= 2 ? ['책상 아래로 의자가 반듯하게 들어가 있다.'] : ['누군가의 책상이다.'],
       H: ['학급 문고다. 책등이 전부 하얗다.'],
@@ -1207,7 +1209,7 @@ async function startDay2() {
   await say('yuri', '그러니까 아침마다 불러줄게.', 5);
   heroPose(null);
   await move(y, 'Ru'); player.dir = 'up';
-  await think('(시계는 8시 13분을 가리키고 있다. 칠판에 적힌 날짜도 어제와 같은 3월 13일이다.)');
+  await think('(시계는 8시 13분을 가리키고 있다. 칠판에 적힌 날짜는 3월 14일이다.)');
   await teacherIn();
   await say('teacher', '좋은 아침이에요, 여러분!', 0);
   await say('all', '좋은 아침입니다, 선생님.', null);
@@ -1365,8 +1367,8 @@ const CLINIC = { 2: '원인 불명의 기억 상실', 3: '식사 거부', 4: '�
 async function infirmaryRecord() {
   await narr('환자 기록부가 펼쳐져 있다.');
   const rows = [];
-  for (let d = 2; d <= Math.min(5, Math.max(2, G.day)); d++) rows.push(['3월 13일', d === 5 ? L(`${G.name} (보호자: ${G.name})`, `${G.name} (Guardian: ${G.name})`) : G.name, CLINIC[d], '식사']);
-  if (G.day >= 6) rows.push(['3월 13일', '', '', '']);
+  for (let d = 2; d <= Math.min(5, Math.max(2, G.day)); d++) rows.push([dayDate(d), d === 5 ? L(`${G.name} (보호자: ${G.name})`, `${G.name} (Guardian: ${G.name})`) : G.name, CLINIC[d], '식사']);
+  if (G.day >= 6) rows.push([dateOf(), '', '', '']);
   await doc({ type: 'ledger', title: '환자 기록부', cols: [['날짜', 100], ['이름', 170], ['증상', 250], ['처치', 70]], rows });
   await narr('기록마다 날짜와 처치 내용이 전부 같다.');
   if (G.day >= 3) await think('(뒤쪽을 넘겨 본다. 반 아이들 이름이 한 번씩은 다 있다. ……유리 이름만 없다.)');
@@ -1507,7 +1509,7 @@ async function startDay3() {
   await fadeIn(900);
   heroPose(null); player.dir = 'up';
   await think('(눈을 뜨니 교실이다. 오늘은 아무도 나를 흔들어 깨우지 않았다. 잠결에 내 이름을 부르는 소리만 들었다.)');
-  await think('(유리는 벌써 자리에 앉아 있었다. 시계는 여전히 8시 13분이다.)');
+  await think('(유리는 벌써 자리에 앉아 있었다. 시계는 8시 13분이다.)');
   const y = ev('yuri'); y.dir = 'up';
   await momoSeatNote();
   await teacherIn();
@@ -1616,7 +1618,7 @@ async function basementArrive() {
 
 /* D3-06 출석부 회수 / 괴물 조우 → D3-07 첫 추격 */
 const ATTEND_DOC = () => ({ type: 'ledger', title: '2학년 A반 출석부', cols: [['번호', 70], ['이름', 260], ['출석', 90], ['비고', 140]],
-  rows: Array.from({ length: 12 }, (_, i) => [i + 1, G.name, '○', i === 11 ? '합일 예정' : '']), note: '날짜: 3월 13일' });
+  rows: Array.from({ length: 12 }, (_, i) => [i + 1, G.name, '○', i === 11 ? '합일 예정' : '']), note: L(`날짜: ${dateOf()}`, `Date: ${dateOf()}`) });
 async function attendanceBook() {
   if (has('attendance')) { await narr('출석부가 놓여 있던 자리다. 그 자리에만 먼지가 없다.'); return; }
   await narr('책상 위에 『2학년 A반』이라고 적힌 출석부가 놓여 있다.');
@@ -1839,8 +1841,8 @@ Object.assign(MAPS, {
     legend: MAPS.classroom.legend,
     tileText: {
       N: ['벽 색이 바래 있다. 창밖의 산이 초록색이다.'],
-      B: ['칠판 구석의 날짜 — 3월 13일.'],
-      C: ['초침이 째깍거린다.', '……이 방의 시계만 움직인다.'],
+      B: () => [L(`칠판 구석의 날짜 — ${PAST_DATE()}.`, `The date in the corner of the board — ${PAST_DATE()}.`)],
+      C: ['초침이 째깍거린다.'],
       d: ['누군가의 책상이다.'],
     },
     async onEnter() {
@@ -1922,7 +1924,7 @@ MAPS.classroom7 = Object.assign({}, MAPS.classroom, {
   rows: CLASS_ROWS.map((r, y) => r.split('').map((ch, x) => (ch === 'd' || ch === 'e') && !((x === 10 && y === 9) || (x === 2 && y === 9) || (x === 4 && y === 5)) ? '.' : ch).join('')),
   events: MAPS.classroom.events.filter(e => ['door', 'yuri', 'ianDesk'].includes(e.id)),
   tileText: Object.assign({}, MAPS.classroom.tileText, {
-    B: ['칠판에 3월 13일.', '아래에 『결석자 없음』.'],
+    B: () => [L(`칠판에 ${dateOf()}.`, `${dateOf()} on the blackboard.`), '아래에 『결석자 없음』.'],
     d: ['책상이다. 의자가 반듯하게 집어넣어져 있다.'],
   }),
 });
@@ -2568,7 +2570,7 @@ async function startDay7() {
   G.day = 7; G.phase = 0; G.objective = '';
   await wakeInClassroom(['……', '아무도 나를 흔들어 깨우지 않는다.']);
   await narr('눈을 뜨니 교실에 나 혼자다.');
-  await think('(책상도, 의자도 그대로인데 아무도 없다. 시계는 여전히 8시 13분을 가리키고 있다.)');
+  await think('(책상도, 의자도 그대로인데 아무도 없다. 시계는 8시 13분을 가리키고 있다.)');
   await narr('멀리서 희미하게 내 이름을 부르는 소리가 들린다.');
   await say('유리의 목소리', '{N}.', null);
   await say('유리의 목소리', '일어났어? ……어디긴. 학교지.', null);
@@ -2760,7 +2762,7 @@ async function endTrue() {
   sfx('tick');
   G.flags.timeFlows = true;
   await narr('……째깍.');
-  await narr('시간이 원래대로 흐르기 시작한다.');
+  await narr('반복되는 일주일을 넘어 시간이 흐르기 시작한다.');
   await fadeOut(1200);
   UI.cg = cgPick('cg_end_true'); UI.cgAlpha = UI.cg ? 1 : 0;
   await fadeIn(1200);
@@ -3228,14 +3230,14 @@ async function lostFound() {
   if (G.day < 2) { await narr('분실물 상자다. 뚜껑에 『분실물 — 주인은 교무실로』.'); return; }
   if (!has('ribbon')) {
     await narr('분실물 상자다. 뚜껑에 『분실물 — 주인은 교무실로』.');
-    await doc({ type: 'ledger', title: '분실물 장부', cols: [['날짜', 140], ['물건', 220], ['주인', 200]], rows: [['3월 13일', '빨간 리본', '']] });
+    await doc({ type: 'ledger', title: '분실물 장부', cols: [['날짜', 140], ['물건', 220], ['주인', 200]], rows: [[dateOf(), '빨간 리본', '']] });
     await narr('상자는 비어 있었다. 장부에는 빨간 리본 하나만 적혀 있다.');
     await think('(아직 아무도 잃어버리지 않은 물건이 벌써 분실물 장부에 올라 있다.)');
     return;
   }
   const Y = T('유리'); const owners = ['', G.name, Y, `${G.name}, ${Y}`, L(`유리 (${G.name}에서 고침)`, `Yuri (corrected from ${G.name})`), `${G.name} — ${Y} — ${G.name} — ${Y}`, T('우리')];
   const rows = [];
-  for (let d = 1; d <= Math.min(7, G.day); d++) rows.push(['3월 13일', '빨간 리본', owners[d - 1] || '']);
+  for (let d = 1; d <= Math.min(7, G.day); d++) rows.push([dayDate(d), '빨간 리본', owners[d - 1] || '']);
   if (flag('lostFoundSeen')) {
     await doc({ type: 'ledger', title: '분실물 장부', cols: [['날짜', 140], ['물건', 220], ['주인', 260]], rows });
     await narr('분실물 장부에서 주인의 이름이 고쳐져 있다.');
@@ -3571,7 +3573,7 @@ function applyLocationV2() {
   const E = (map, id) => (MAPS[map].events || []).find(e => e.id === id);
   // 2학년 A반
   TT('classroom').B = () => G.day >= 7 ? ['말끔히 지운 칠판을 옆에서 보니 희미하게 글씨가 남아 있었다. 『잘 먹겠습니다』.']
-    : [L('오늘의 말씀이 적혀 있다. 『' + BOARD_WORDS[Math.min(6, G.day)] + '』', 'Today\'s Word is written here: "' + T(BOARD_WORDS[Math.min(6, G.day)]) + '"')].concat(G.day >= 2 ? ['……매일 같은 필체다. 선생님 글씨가 아니다.'] : [], [T('구석의 날짜 — ') + L(boardDate(), 'March 13') + '.']);
+    : [L('오늘의 말씀이 적혀 있다. 『' + BOARD_WORDS[Math.min(6, G.day)] + '』', 'Today\'s Word is written here: "' + T(BOARD_WORDS[Math.min(6, G.day)]) + '"')].concat(G.day >= 2 ? ['……매일 같은 필체다. 선생님 글씨가 아니다.'] : [], [T('구석의 날짜 — ') + boardDate() + '.']);
   TT('classroom').N = () => G.vars.cult_truth >= 50 && count('winLook') % 2 === 1
     ? ['창밖으로…… 지하실이 보인다. 여기는 2층인데.'] : ['창밖으로 산이 보인다. 나무들이 그림처럼 꼼짝도 안 한다.'];
   if (MAPS.classroom7) MAPS.classroom7.tileText = Object.assign({}, MAPS.classroom.tileText, MAPS.classroom7.tileText, { B: MAPS.classroom.tileText.B });
@@ -3629,8 +3631,8 @@ function applyLocationV2() {
   // 과거의 2학년 A반
   Object.assign(TT('pastroom'), {
     N: ['창밖의 산이 초록색이다. 지금과 계절이 다르다.'],
-    B: ['낯선 글씨가 적혀 있다. 『사랑하는 사람을 위한 첫 수업』'],
-    C: ['시계가 가고 있다. ……여기서는.'],
+    B: () => ['낯선 글씨가 적혀 있다. 『사랑하는 사람을 위한 첫 수업』', L(`칠판 구석의 날짜 — ${PAST_DATE()}.`, `The date in the corner of the board — ${PAST_DATE()}.`)],
+    C: ['시계가 가고 있다.'],
     P: ['교탁 위 꽃병에는 조화 대신 생화가 꽂혀 있었다.'],
     d: ['책상 한쪽에 『유리 + ……』라고 낙서가 돼 있다. 뒤에 쓴 이름은 지워졌다.'],
   });
@@ -3654,7 +3656,7 @@ const ENDINGS_INFO = [
   { id: 'normal', title: '두 사람 몫의 식탁', cg: 'cg_end_normal', trace: '"늦었네."',
     desc: '학교를 나섰지만, 밖에도 식탁뿐이었다.', hint: '아직 모르는 게 많을 때 식탁에서 일어난다.' },
   { id: 'true', title: '나와 너의 사이', cg: 'cg_end_true', trace: '째깍.',
-    desc: '우리는 끝내 하나가 되지 못했다. 멈춰 있던 시간이 다시 흐르기 시작한다.', hint: '기억하고, 진실을 알고, 모모를 믿은 채로 일어난다.' },
+    desc: '우리는 끝내 하나가 되지 못했다. 반복되는 일주일을 넘어 시간이 흐르기 시작한다.', hint: '기억하고, 진실을 알고, 모모를 믿은 채로 일어난다.' },
   { id: 'secret', title: '식탁의 주인', cg: 'cg_end_secret', trace: '접시는 하나뿐이었다.',
     desc: '처음부터 두 사람은 여기 없었다. 접시는 하나뿐이었다.', hint: '모든 것을 모은 뒤, 식탁에 가기 전에 가장 깊은 곳으로.' },
 ];
