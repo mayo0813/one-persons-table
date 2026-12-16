@@ -1370,7 +1370,6 @@ async function infirmaryRecord() {
   for (let d = 2; d <= Math.min(5, Math.max(2, G.day)); d++) rows.push([dayDate(d), d === 5 ? L(`${G.name} (보호자: ${G.name})`, `${G.name} (Guardian: ${G.name})`) : G.name, CLINIC[d], '식사']);
   if (G.day >= 6) rows.push([dateOf(), '', '', '']);
   await doc({ type: 'ledger', title: '환자 기록부', cols: [['날짜', 100], ['이름', 170], ['증상', 250], ['처치', 70]], rows });
-  await narr('기록마다 날짜와 처치 내용이 전부 같다.');
   if (G.day >= 3) await think('(뒤쪽을 넘겨 본다. 반 아이들 이름이 한 번씩은 다 있다. ……유리 이름만 없다.)');
   if (G.day >= 6) { await narr('내용이 비어 있다.'); return; }
   if (G.day >= 2 && once('clinic_day' + G.day)) {
