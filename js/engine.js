@@ -38,7 +38,7 @@ ctx.imageSmoothingEnabled = false;
 
 /* ------------------------------------------------------------------ assets */
 const IMG = {};
-const ASSET_V = 2026121605;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
+const ASSET_V = 2026121606;   // 그림을 바꿔 올리면 올린다 (브라우저 캐시 때문에 옛 그림이 보이는 것 방지)
 const ASSET_LIST = {
   characters: ['hero_m', 'hero_f', 'yuri', 'ian', 'momo', 'teacher', 'student_1', 'student_2', 'student_3', 'student_4',
     'hero_m_pose', 'hero_f_pose', 'yuri_pose'],
@@ -830,13 +830,16 @@ function docWrap(lines, w, base) {
   return out;
 }
 /* 문서 줄 배치: 영어로 길어져 넘치면 글자 크기와 줄 간격을 함께 줄인다 */
-function docFit(lines, w, base, lh, avail) {
+function docFit(lines, w, base, lh, avail) {   // 페이지 밖으로 넘치면 줄 간격부터 좁히고, 그래도 넘치면 글자를 줄인다 (한국어·영어 모두)
   for (let b = base; ; b--) {
-    const ls = docWrap(lines, w, b), step = lh * b / base, cont = b + 5;
-    const ys = []; let y = 0;
-    ls.forEach((o, i) => { if (i) y += o.k < 1 ? cont + (o.l[0] === '#' ? 5 : 0) : step; ys.push(y); });
-    if (y + step * 0.5 <= avail || LANG !== 'en') return { ls, ys, base: b };
-    if (b <= 12) { const k = avail / (y + step * 0.5); return { ls, ys: ys.map(v => v * k), base: b }; }
+    const ls = docWrap(lines, w, b), cont = b + 5;
+    for (const sq of [1, 0.9, 0.8]) {
+      const step = Math.max(b + 6, lh * b / base * sq);
+      const ys = []; let y = 0;
+      ls.forEach((o, i) => { if (i) y += o.k < 1 ? cont + (o.l[0] === '#' ? 5 : 0) : step; ys.push(y); });
+      if (y + step * 0.5 <= avail) return { ls, ys, base: b };
+      if (b <= 12 && sq === 0.8) { const k = avail / (y + step * 0.5); return { ls, ys: ys.map(v => v * k), base: b }; }
+    }
   }
 }
 function docLine(line, x, y, w, align = 'left', base = 19) {
