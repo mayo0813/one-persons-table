@@ -1110,7 +1110,7 @@ const HINTS = [
   { map: 'deepchapel', x: 16, y: 4, req: true, when: () => G.day === 6 && flag('plates6') && !has('ritual_record') && (!flag('d6_leverA') || flag('d6_doorD')) },
   { map: 'deepchapel', x: 17, y: 7, req: true, when: () => G.day === 6 && flag('d6_leverA') && !flag('d6_doorD') && !flag('d6_chase') },
   { map: 'deepchapel', x: 7, y: 11, req: true, when: () => G.day === 6 && flag('d6_chase') && !dflag('trayThrown') && !flag('d6_trapped') },
-  { map: 'deepchapel', x: 6, y: 12, req: true, when: () => G.day === 6 && dflag('trayThrown') && !flag('d6_trapped') },
+  { map: 'deepchapel', x: 6, y: 11, req: true, when: () => G.day === 6 && dflag('trayThrown') && !flag('d6_trapped') },
   { map: 'deepchapel', x: 16, y: 14, req: true, when: () => G.day === 6 && flag('d6_chase') && !has('lunchbox') && flag('d6_trapped') },
   // 숨은 것 (선택)
   { map: 'classroom', x: 10, y: 9, when: () => G.day === 1 && !flag('desk') },
@@ -1905,7 +1905,7 @@ Object.assign(MAPS, {
       { id: 'box', x: 16, y: 4, deco: drawRecordBox, action: async () => { if (G.day === 6 && flag('d6_doorD') && !has('ritual_record')) await branch('d6_record', recordBox); else await recordBox(); } },
       { id: 'leverA', x: 2, y: 1, deco: (c, x, y) => drawLever(c, x, y, flag('d6_leverA')), action: async () => { await narr(flag('d6_leverA') ? '모모가 손잡이를 붙잡고 있다.' : '벽에 박힌 손잡이다. 기록함 쪽으로 쇠줄이 이어져 있다.'); } },
       { id: 'leverB', x: 17, y: 7, block: true, deco: (c, x, y) => drawLever(c, x, y + 6, flag('d6_doorD')), action: async () => { await leverB(); } },   // 안쪽(예배당 쪽) 벽 앞에 선 레버
-      { id: 'leverC', x: 6, y: 12, deco: (c, x, y) => drawLever(c, x, y, flag('d6_sideClosed')), action: async () => { await leverC(); } },   // 옆방 문 오른쪽 벽 (식판 바로 옆)
+      { id: 'leverC', x: 6, y: 11, block: false, deco: (c, x, y) => drawLever(c, x, y + 6, flag('d6_sideClosed')), action: async () => { await leverC(); } },   // 옆방 문 오른쪽, 복도에 세운 레버 (밟고 지나갈 수 있어 길을 막지 않는다)
       { id: 'tray', x: 7, y: 11, block: false, deco: drawTray, show: () => G.day === 6 && !!flag('d6_chase'), action: async () => { await throwTray(); } },
       { id: 'boxD', x: 16, y: 14, action: async () => { await emptyLunchbox(); } },
       { id: 'momoD', x: 10, y: 14, sprite: 'momo', dir: 'up', show: () => G.day === 6 && dflag('deepTalk') && !dflag('momoGone') && !dflag('momoAtLever'),
